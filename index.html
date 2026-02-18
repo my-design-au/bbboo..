@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Vault - Liquid Glass</title>
+    <style>
+        :root { --glass: rgba(255, 255, 255, 0.1); --border: rgba(255, 255, 255, 0.2); }
+        body { margin: 0; height: 100vh; font-family: 'Segoe UI', sans-serif; overflow: hidden;
+               background: linear-gradient(45deg, #0f0c29, #302b63, #24243e); }
+        
+        /* The Persistent Music Player */
+        #music-container {
+            position: fixed; bottom: 20px; right: 20px; z-index: 1000;
+            background: var(--glass); backdrop-filter: blur(15px);
+            padding: 10px 20px; border-radius: 50px; border: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px; color: white;
+        }
+
+        /* Liquid Glass Menu (Only on Home) */
+        #home-menu {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 10;
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(10px);
+        }
+        .glass-card {
+            background: var(--glass); backdrop-filter: blur(25px); /* Liquid Glass effect */
+            border: 1px solid var(--border); border-radius: 20px;
+            padding: 40px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            text-align: center; color: white; width: 80%; max-width: 600px;
+        }
+        .game-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 20px; }
+        .game-link {
+            background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;
+            color: white; text-decoration: none; border: 1px solid var(--border);
+            transition: 0.3s; cursor: pointer;
+        }
+        .game-link:hover { background: rgba(255,255,255,0.2); transform: translateY(-5px); }
+
+        /* Game Display Frame */
+        #game-frame { width: 100%; height: 100%; border: none; display: none; }
+        
+        .home-btn { position: fixed; top: 20px; left: 20px; z-index: 1000; display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- PERSISTENT MUSIC PLAYER -->
+    <div id="music-container">
+        <span id="track-name">Song 1</span>
+        <audio id="main-audio" src="song1.mp3"></audio>
+        <button onclick="prevSong()">⏮</button>
+        <button id="play-pause" onclick="togglePlay()">▶</button>
+        <button onclick="nextSong()">⏭</button>
+    </div>
+
+    <!-- HOME MENU (LIQUID GLASS) -->
+    <div id="home-menu">
+        <div class="glass-card">
+            <h1>Game Vault</h1>
+            <p>Select a game to start playing</p>
+            <div class="game-grid">
+                <div class="game-link" onclick="loadGame('snake/index.html')">Snake</div>
+                <div class="game-link" onclick="loadGame('pong/pong.html')">Pong</div>
+                <div class="game-link" onclick="loadGame('tictactoe/tictactoe.html')">TicTacToe</div>
+                <div class="game-link" onclick="loadGame('memory/memory.html')">Memory</div>
+                <div class="game-link" onclick="loadGame('mole/mole.html')">Whack-a-Mole</div>
+                <div class="game-link" onclick="loadGame('rps/rps.html')">RPS</div>
+            </div>
+        </div>
+    </div>
+
+    <button class="home-btn game-link" id="back-to-home" onclick="showHome()">🏠 Home</button>
+    <iframe id="game-frame" src=""></iframe>
+
+    <script>
+        const audio = document.getElementById('main-audio');
+        const playBtn = document.getElementById('play-pause');
+        const trackName = document.getElementById('track-name');
+        let currentSong = 1;
+
+        function togglePlay() {
+            if (audio.paused) { audio.play(); playBtn.innerText = '⏸'; }
+            else { audio.pause(); playBtn.innerText = '▶'; }
+        }
+
+        function nextSong() {
+            currentSong = currentSong >= 10 ? 1 : currentSong + 1;
+            updateTrack();
+        }
+
+        function prevSong() {
+            currentSong = currentSong <= 1 ? 10 : currentSong - 1;
+            updateTrack();
+        }
+
+        function updateTrack() {
+            audio.src = `song${currentSong}.mp3`;
+            trackName.innerText = `Song ${currentSong}`;
+            audio.play();
+            playBtn.innerText = '⏸';
+        }
+
+        function loadGame(url) {
+            document.getElementById('home-menu').style.display = 'none';
+            document.getElementById('game-frame').style.display = 'block';
+            document.getElementById('back-to-home').style.display = 'block';
+            document.getElementById('game-frame').src = url;
+        }
+
+        function showHome() {
+            document.getElementById('home-menu').style.display = 'flex';
+            document.getElementById('game-frame').style.display = 'none';
+            document.getElementById('back-to-home').style.display = 'none';
+            document.getElementById('game-frame').src = "";
+        }
+        
+        // Auto-play next song
+        audio.onended = nextSong;
+    </script>
+</body>
+</html>
